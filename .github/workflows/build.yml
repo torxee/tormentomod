@@ -5,17 +5,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Limiar
     steps:
       - uses: actions/checkout@v4
+      - name: Abrir o zip mais novo
+        run: |
+          zip=$(ls limiar-*.zip 2>/dev/null | sort -V | tail -n1)
+          if [ -n "$zip" ]; then rm -rf Limiar; unzip -oq "$zip" -d Limiar; fi
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.8' }
       - run: gradle build
+        working-directory: Limiar
       - name: Publicar o .jar em Releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}-${{ github.run_attempt }}" build/libs/*.jar --target "${{ github.sha }}" --title "Limiar build ${{ github.run_number }}" --notes "Coloque o .jar na pasta mods (Forge 1.20.1)."
+        run: gh release create "build-${{ github.run_number }}-${{ github.run_attempt }}" Limiar/build/libs/*.jar --target "${{ github.sha }}" --title "Limiar build ${{ github.run_number }}" --notes "Coloque o .jar na pasta mods (Forge 1.20.1)."
